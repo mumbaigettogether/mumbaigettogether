@@ -16,7 +16,7 @@ const Navbar = () => {
 
     return (
         <nav
-        className="flex items-center justify-center gap-6 hidden sm:block">
+        className="flex items-center justify-center gap-6">
             {pages.map((page) => {
                 return (
                     <Link
