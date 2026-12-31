@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Pencil, Plus } from "lucide-react";
 import { ageGroups, base, counts, date, Details, External, Heading, limit, Listing, localInput, money, name, pageNum, Query, personSearch, search, Stats, Status, validId } from "./shared";
 import EditForm from "./EditForm";
+import DeleteRecord from "./DeleteRecord";
 import Chart from "./Chart";
 
 const statuses = ["draft", "published", "completed", "cancelled"];
@@ -144,5 +145,6 @@ export async function EventDetails({ id, query }: { id: string; query: Query }) 
           b.checkedInAt ? "Checked in" : "Not checked in", <Link key="view" href={base+"/bookings/"+b._id}>View booking →</Link>,
         ] };
       })} />
+    <DeleteRecord kind="event" id={String(event._id)} label={event.title} expected={String(event._id)}/>
   </>;
 }

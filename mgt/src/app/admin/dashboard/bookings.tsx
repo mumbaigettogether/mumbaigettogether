@@ -26,6 +26,8 @@ export async function Bookings({ query }: { query: Query }) {
     User.find({ _id: { $in: bookings.map(b=>b.user) } }).select("firstName lastName").lean(),
     Event.find({ _id: { $in: bookings.map(b=>b.event) } }).select("title").lean(),
   ]);
+  const people = new Map(members.map(member => [String(member._id), name(member)]));
+  const titles = new Map(events.map(event => [String(event._id), event.title]));
   return <>
     <Heading title="Bookings" subtitle="Reservations, Razorpay references and check-ins."/>
     <Stats values={{ "Bookings": groups.reduce((n,g)=>n+g.total,0), Confirmed: groups.find(g=>g._id==="confirmed")?.total ?? 0,
@@ -35,8 +37,8 @@ export async function Bookings({ query }: { query: Query }) {
       rows={bookings.map(b=>({
         id: String(b._id), cells: [
           <Link key="id" href={path+"/"+b._id}>#{String(b._id).slice(-8).toUpperCase()}</Link>,
-          <Link key="user" href={base+"/users/"+b.user}>{name(members.find(m=>m._id.equals(b.user)))}</Link>,
-          <Link key="event" href={base+"/events/"+b.event}>{events.find(e=>e._id.equals(b.event))?.title ?? "Unavailable"}</Link>,
+          people.has(String(b.user)) ? <Link key="user" href={base+"/users/"+b.user}>{people.get(String(b.user))}</Link> : "Deleted user",
+          titles.has(String(b.event)) ? <Link key="event" href={base+"/events/"+b.event}>{titles.get(String(b.event))}</Link> : "Deleted event",
           date(b.createdAt), money(b.amountInPaise), b.paymentStatus, <Status key="status" value={b.status}/>,
         ],
       }))}/>
@@ -53,8 +55,8 @@ export async function BookingDetails({ id }: { id: string }) {
   return <>
     <Heading title={"Booking #" + id.slice(-8).toUpperCase()} subtitle={"Booked " + date(booking.createdAt,true)}><Status value={booking.status}/></Heading>
     <Details fields={{
-      Participant: <Link className="underline" href={base+"/users/"+booking.user}>{name(member)}</Link>, Email: member?.email, Phone: member?.phone,
-      Event: <Link className="underline" href={base+"/events/"+booking.event}>{event?.title}</Link>, Starts: date(event?.startsAt,true),
+      Participant: member ? <Link className="underline" href={base+"/users/"+booking.user}>{name(member)}</Link> : "Deleted user · " + booking.user, Email: member?.email, Phone: member?.phone,
+      Event: event ? <Link className="underline" href={base+"/events/"+booking.event}>{event.title}</Link> : "Deleted event · " + booking.event, Starts: date(event?.startsAt,true),
       "Check-in": date(booking.checkedInAt,true), Amount: money(booking.amountInPaise), Payment: booking.paymentStatus, "Paid at": date(booking.paidAt,true),
       "Razorpay order": booking.razorpayOrderId, "Payment ID": booking.razorpayPaymentId, "Refund ID": booking.razorpayRefundId, "Booking ID": id,
     }}/>

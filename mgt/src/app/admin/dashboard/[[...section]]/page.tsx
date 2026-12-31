@@ -1,6 +1,7 @@
 import { privateMetadata } from "@/lib/metadata";
 import { notFound, redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin";
+import { AdminProfile, CreateAccount } from "../accounts";
 import { Users, UserDetails } from "../users";
 import { Events, EventDetails, EventEditor } from "../events";
 import { Bookings, BookingDetails } from "../bookings";
@@ -12,6 +13,7 @@ import type { Query } from "../shared";
 export async function generateMetadata({ params }: { params: Promise<{ section?: string[] }> }) {
   const [section = "users", id, action] = (await params).section ?? [];
   const titles: Record<string, string> = {
+    create: "Create account", profile: "My profile",
     users: id ? "User details" : "Users",
     events: id === "new" ? "Create event" : action === "edit" ? "Edit event" : id ? "Event details" : "Events",
     bookings: id ? "Booking details" : "Bookings", marketing: "Marketing email", reports: "Reports", queries: "Queries",
@@ -25,6 +27,8 @@ function view(parts: string[], query: Query) {
   if (section === "marketing" && parts.length === 1) redirect("/admin/dashboard/marketing/email");
   if (section === "marketing" && parts.length === 2 && id === "email") return <EmailPage/>;
   if (parts.length === 1) {
+    if (section === "profile") return <AdminProfile/>;
+    if (section === "create") return <CreateAccount admin={query.role === "admin"}/>;
     if (section === "events") return <Events query={query}/>;
     if (section === "bookings") return <Bookings query={query}/>;
     if (section === "queries") return <Queries query={query}/>;
@@ -47,6 +51,12 @@ export default async function Dashboard({ params, searchParams }: {
   const query = Object.fromEntries(Object.entries(await searchParams).filter(([,value])=>typeof value === "string"));
   if (typeof query.q === "string") query.q = query.q.trim().slice(0, 80);
   return <>
+    {(query.deleted === "user" || query.deleted === "event") && <p role="status" className="rounded-xl bg-emerald-400/10 px-4 py-3 text-emerald-300">
+      {query.deleted === "user" ? "User deleted." : "Event deleted."} Booking history was kept.
+    </p>}
+    {(query.created === "admin" || query.created === "user") && <p role="status" className="rounded-xl bg-emerald-400/10 px-4 py-3 text-emerald-300">
+      {query.created === "admin" ? "Admin created. They can sign in at /admin with email OTP." : "User created. They can sign in at /signin with email OTP."}
+    </p>}
     {query.saved === "1" && <p role="status" className="rounded-xl bg-emerald-400/10 px-4 py-3 text-emerald-300">Changes saved.</p>}
     {view((await params).section ?? [], query)}
   </>;

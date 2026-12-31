@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import { save } from "./actions";
 
 export default function EditForm({ action, id = "", children, submit }: {
-  action: "event" | "booking" | "user"; id?: string; children?: React.ReactNode; submit: string;
+  action: "event" | "booking" | "user" | "create-admin" | "create-user"; id?: string; children?: React.ReactNode; submit: string;
 }) {
   const [error, formAction, pending] = useActionState(save.bind(null, action, id), "");
   return (

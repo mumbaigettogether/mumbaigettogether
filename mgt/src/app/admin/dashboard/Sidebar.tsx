@@ -4,17 +4,19 @@ import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Mail, Megaphone, Inbox, UsersRound, CalendarDays, Ticket, ChartNoAxesCombined, LogOut, Plus, List, House } from "lucide-react";
+import { Mail, Megaphone, Inbox, UsersRound, CalendarDays, Ticket, ChartNoAxesCombined, LogOut, Plus, List, House, CircleUserRound, UserPlus } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 
 const base = "/admin/dashboard";
 const sections = [
   { icon: UsersRound, name: "Users", path: "", items: [["All users", ""], ["Verified", "?filter=verified"], ["Unverified", "?filter=pending"]] },
+  { icon: UserPlus, name: "Create", path: "/create", items: [["Create user", ""], ["Create admin", "?role=admin"]] },
   { icon: CalendarDays, name: "Events", path: "/events", items: [["All events", ""], ["Create event", "/new"], ["Published", "?filter=published"], ["Drafts", "?filter=draft"]] },
   { icon: Ticket, name: "Bookings", path: "/bookings", items: [["All bookings", ""], ["Confirmed", "?filter=confirmed"], ["Pending", "?filter=pending"], ["Refunded", "?filter=refunded"]] },
   { icon: Inbox, name: "Queries", path: "/queries", items: [["All queries", ""]] },
   { icon: Megaphone, name: "Marketing", path: "/marketing", items: [["Email", "/email"]] },
   { icon: ChartNoAxesCombined, name: "Reports", path: "/reports", items: [["Overview", ""], ["Last 30 days", "?days=30"], ["Last 90 days", "?days=90"]] },
+  { icon: CircleUserRound, name: "Profile", path: "/profile", items: [["My profile", ""]] },
 ];
 
 export default function Sidebar({ name, email }: { name: string; email: string }) {
@@ -31,7 +33,8 @@ export default function Sidebar({ name, email }: { name: string; email: string }
     if (query.get("audience") === "checked-in") params.set("audience", "checked-in");
     return route + "?" + params;
   }
-  const active = section.path === "/marketing" ? "/email" : path === "/events/new" ? "/new" : query.get("days") ? "?days=" + query.get("days")
+  const active = path === "/create" && query.get("role") === "admin" ? "?role=admin"
+    : section.path === "/marketing" ? "/email" : path === "/events/new" ? "/new" : query.get("days") ? "?days=" + query.get("days")
     : query.get("filter") ? "?filter=" + query.get("filter") : "";
   return (
     <aside className="flex shrink-0 flex-col border-b border-border-subtle bg-card-subtle lg:flex-row lg:border-r lg:border-b-0">
@@ -71,9 +74,9 @@ export default function Sidebar({ name, email }: { name: string; email: string }
             {suffix === "/email" ? <Mail size={15}/> : suffix === "/new" ? <Plus size={16} /> : <List size={15} />}{label}
           </Link>
         ))}
-        <div className="mt-auto hidden border-t border-border-subtle px-2 pt-5 lg:block">
+        <Link href={base + "/profile"} className="mt-auto hidden border-t border-border-subtle px-2 pt-5 hover:text-primary lg:block">
           <strong className="block truncate">{name}</strong><span title={email} className="block truncate text-xs text-foreground-muted">{email}</span>
-        </div>
+        </Link>
       </div>
     </aside>
   );

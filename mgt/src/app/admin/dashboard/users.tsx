@@ -9,6 +9,7 @@ import Avatar from "@/components/ui/Avatar";
 import { age, base, counts, date, Details, External, Heading, limit, Listing, money, name, pageNum, Query, personSearch, Stats, Status, validId } from "./shared";
 import Chart from "./Chart";
 import EditForm from "./EditForm";
+import DeleteRecord from "./DeleteRecord";
 
 
 export async function Users({ query }: { query: Query }) {
@@ -91,9 +92,10 @@ export async function UserDetails({ id, query }: { id: string; query: Query }) {
       rows={bookings.slice(start,start+limit).map(b=>{
         const event = byId.get(String(b.event));
         return { id: String(b._id), cells: [
-          <Link key="event" href={base+"/events/"+b.event}>{event?.title ?? "Unavailable"}</Link>, date(event?.startsAt),
+          event ? <Link key="event" href={base+"/events/"+b.event}>{event.title}</Link> : "Deleted event", date(event?.startsAt),
           b.paymentStatus, <Status key="status" value={b.status}/>, <Link key="link" href={base+"/bookings/"+b._id}>Details →</Link>,
         ] };
       })}/>
+    <DeleteRecord kind="user" id={String(member._id)} label={name(member)} expected={member.email}/>
   </>;
 }

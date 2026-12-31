@@ -3,6 +3,7 @@ import { hashPassword } from "@/lib/password";
 import validator from "validator";
 
 export interface IAdmin {
+    createdAt?: Date,
     firstName: string,
     lastName?: string,
     email: string,

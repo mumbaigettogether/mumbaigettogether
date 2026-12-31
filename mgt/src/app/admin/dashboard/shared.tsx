@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { isObjectIdOrHexString } from "mongoose";
 
 export const base = "/admin/dashboard";
-export type Query = { eventId?: string; audience?: string; q?: string; filter?: string; category?: string; page?: string; days?: string; saved?: string };
+export type Query = { role?: string; eventId?: string; audience?: string; q?: string; filter?: string; category?: string; page?: string; days?: string; saved?: string };
 export const limit = 12;
 export const pageNum = (query: Query) => Math.max(1, Math.min(100000, Math.floor(Number(query.page) || 1)));
 export function validId(id: string) {
