@@ -29,10 +29,8 @@ async function requestCode(email: string, admin: boolean, acceptedVersion: strin
 }
 
 export default function AuthForm({ initialGoogle, failed, admin = false, needsConsent = false }: { needsConsent?: boolean; admin?: boolean; initialGoogle?: GoogleAccount; failed: boolean }) {
-  const [error, setError] = useState(needsConsent ? "To create an account, agree to the policies and select Sign up with Google." : "");
-  const [accepted, setAccepted] = useState(false);
-  const [otpConsent, setOtpConsent] = useState(false);
-  const acceptedVersion = accepted ? policyVersion : "";
+  const [error, setError] = useState(needsConsent ? "Your sign-in expired. Review the policies and continue with Google again." : "");
+  const acceptedVersion = admin ? "" : policyVersion;
   const [remember, setRemember] = useState(false);
   const [emailOnly, setEmailOnly] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -88,7 +86,7 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
     setBusy("google");
     void new Audio("/sound/navigate-sound.mp3").play().catch(() => {});
     try {
-      if (!admin) await prepareGoogleSignIn(signup ? acceptedVersion : "");
+      if (!admin) await prepareGoogleSignIn(acceptedVersion);
       await signIn(admin ? "admin-google" : "google", { redirectTo: admin ? "/admin/dashboard" : "/signin?onboarding=google" }, { prompt: "select_account" });
     } catch {
       setBusy("");
@@ -100,8 +98,8 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
   const register = signup && !google;
   const validNames = [data.firstName, data.lastName].every(name => name.trim().length >= 2);
   const ready = account
-    ? initialized && (!signup || (validNames && accepted)) && data.email.includes("@") && (emailOnly || !!data.password.trim())
-    : verifying ? code.length === 4 && (!otpConsent || accepted) : screen === "extras" || (!missing || validNames) && /^\d{10}$/.test(data.phone) && !!data.dob && !!data.gender;
+    ? initialized && (!signup || validNames) && data.email.includes("@") && (emailOnly || !!data.password.trim())
+    : verifying ? code.length === 4 : screen === "extras" || (!missing || validNames) && /^\d{10}$/.test(data.phone) && !!data.dob && !!data.gender;
 
   useEffect(() => {
     if (!cooldown) return;
@@ -125,7 +123,6 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
     setGoogle(null);
     setCode("");
     setResent(false);
-    setOtpConsent(false);
     setScreen("account");
     if (initialGoogle) window.history.replaceState(null, "", "/signin");
   }
@@ -181,9 +178,8 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
             : { mode: "otp", otp: code }),
         });
         if (!admin && verifying && result?.code === "consent") {
-          setOtpConsent(true);
           setBusy("");
-          setError("Accept the policies to create your account, then confirm your code.");
+          setError("The policies have changed. Refresh this page and sign in again.");
           return;
         }
         if (account && result?.error) {
@@ -254,7 +250,7 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
           {!admin && !locked && <div className="grid grid-cols-2 rounded-full bg-card-raised p-1">
             {[true, false].map(mode => (
               <button type="button" key={String(mode)} aria-pressed={signup === mode}
-                onClick={() => { if (signup !== mode) { setError(""); setEmailOnly(false); setSignup(mode); setAccepted(false); update("password", ""); } }}
+                onClick={() => { if (signup !== mode) { setError(""); setEmailOnly(false); setSignup(mode); update("password", ""); } }}
                 className={"h-10 cursor-pointer rounded-full text-sm font-semibold transition active:scale-95 " +
                   (signup === mode ? "bg-primary text-background" : "text-foreground-secondary hover:text-white")}>
                 {mode ? "Sign Up" : "Log In"}
@@ -282,10 +278,10 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
               </button>}
             </div>}
           </div>
-          {signup && <PolicyConsent checked={accepted} onChange={setAccepted}/>}
+          {!admin && <PolicyConsent/>}
           <div className="mt-1 grid gap-3">
             {!signup && primary}
-            {!locked && <GoogleButton disabled={!initialized || (signup && !accepted)} loading={busy === "google"} onClick={startGoogle}>
+            {!locked && <GoogleButton disabled={!initialized} loading={busy === "google"} onClick={startGoogle}>
               {signup ? "Sign up with Google" : "Sign in with Google"}
             </GoogleButton>}
             {googleError && <p role="alert" className="text-center text-sm text-error-400">Sign-in is temporarily unavailable. Please try again.</p>}
@@ -302,7 +298,7 @@ export default function AuthForm({ initialGoogle, failed, admin = false, needsCo
             <p className="mt-2 text-sm text-foreground-muted">Enter the four-character code sent to <strong className="break-all text-foreground">{google?.email ?? data.email}</strong>.</p>
           </div>
           <OtpFields value={code} onChange={setCode} />
-          {otpConsent && <PolicyConsent checked={accepted} onChange={setAccepted}/>}
+          {!admin && <PolicyConsent/>}
           {primary}
           <p className="text-center text-sm text-foreground-muted" aria-live="polite">
             {resent ? "New code sent." : "Didn’t receive the code?"}{" "}

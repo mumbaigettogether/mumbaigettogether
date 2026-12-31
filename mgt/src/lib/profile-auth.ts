@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-﻿import { SignJWT, jwtVerify } from "jose";
+import { cache } from "react";
+import { SignJWT, jwtVerify } from "jose";
 import { auth } from "@/auth";
 import { getUserByEmail } from "@/controller/user.controller";
 
@@ -11,13 +12,13 @@ function secret() {
   return new TextEncoder().encode(process.env.AUTH_SECRET);
 }
 
-export async function currentMember() {
+export const currentMember = cache(async () => {
   await connection();
   const session = await auth();
   if (!session?.memberId || !session.user?.email) return null;
   const user = await getUserByEmail(session.user.email);
   return user?.isEmailVerified && String(user._id) === session.memberId ? user : null;
-}
+});
 
 export function issueToken(id: string) {
   return new SignJWT({ scope: "profile:update" }).setProtectedHeader({ alg: "HS256" })

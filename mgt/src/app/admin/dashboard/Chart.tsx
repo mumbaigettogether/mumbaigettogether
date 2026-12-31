@@ -23,7 +23,7 @@ export default function Chart({ title, values, radial = false }: {
           <div className="relative mx-auto size-44">
             <Doughnut aria-label={description} data={{ labels, datasets: [{ data: numbers,
               backgroundColor: labels.map((label,i) => label === "Unknown" ? "#77777f" : colors[i % colors.length]),
-              borderWidth: 0, spacing: 3, borderRadius: 4 }] }}
+              borderWidth: 2, borderColor: "#141414" }] }}
               options={{ cutout: "73%", animation: false, plugins: { legend: { display: false } } }}/>
             <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
               <strong className="text-2xl">{total.toLocaleString("en-IN")}</strong><span className="text-xs text-foreground-muted">Total</span>
@@ -46,9 +46,9 @@ export default function Chart({ title, values, radial = false }: {
             options={{ responsive: true, maintainAspectRatio: false, animation: false,
               scales: {
                 x: { ticks: { color: "#bdbdbd" }, grid: { display: false } },
-                y: { beginAtZero: true, ticks: { precision: 0, color: "#bdbdbd" }, grid: { color: "#ffffff17" } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: "#bdbdbd" }, grid: { color: "#303030" } },
               },
-              plugins: { tooltip: { displayColors: false, backgroundColor: "#16161deb", borderColor: "#ffffff38", borderWidth: 1 }, legend: { display: false } },
+              plugins: { tooltip: { displayColors: false, backgroundColor: "#242424", borderColor: "#444", borderWidth: 1 }, legend: { display: false } },
             }}/>
         </div>}
     </section>

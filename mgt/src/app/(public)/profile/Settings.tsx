@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { ChevronLeft, ChevronRight, CircleHelp, Languages, LogOut, Pencil, ShieldCheck, X } from "lucide-react";
@@ -15,6 +16,7 @@ const panel = "overflow-hidden rounded-3xl border border-white/10 bg-card/95 sha
 const icon = "grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 active:scale-95";
 
 export default function Settings({ initial, showAccount = false }: { initial: Profile; showAccount?: boolean }) {
+  const router = useRouter();
   const [profile, setProfile] = useState(initial);
   const [account, setAccount] = useState(showAccount);
   const [editing, setEditing] = useState(false);
@@ -34,6 +36,7 @@ export default function Settings({ initial, showAccount = false }: { initial: Pr
         ...Object.fromEntries(form), marketingEmails: form.has("marketingEmails"), city: String(form.get("city") ?? ""), area: String(form.get("area") ?? ""), ...readExtras(form),
       });
       setProfile(updated);
+      router.refresh();
       setEditing(false);
       setMessage("Profile updated.");
     } catch (error) {

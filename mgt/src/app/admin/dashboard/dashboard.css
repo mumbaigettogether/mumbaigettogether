@@ -1,162 +1,61 @@
-.admin-shell {
-  --canvas: #090a0f;
-  --ink: #faf9fc;
-  --muted: #b8b7c2;
-  --accent: #ff9132;
-  --line: #ffffff20;
-  --raised: #ffffff0a;
-  --sheen: linear-gradient(138deg, #ffffff0e, transparent 46%, #ffffff04);
-  --edge: inset 0 1px 0 #ffffff24, inset 0 -1px 0 #ffffff08;
-  --glass: var(--sheen), #1919209c;
-  --ambient:
-    radial-gradient(ellipse at 10% 0%, #e46b2638, transparent 42%),
-    radial-gradient(ellipse at 94% 8%, #7560de33, transparent 48%),
-    radial-gradient(ellipse at 45% 108%, #269caa22, transparent 48%),
-    var(--canvas);
-}
-.admin-login::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse at 46% 26%, #fa81372b, transparent 50%), var(--ambient);
-}
 .workspace {
-  background: var(--ambient);
+  color-scheme: dark;
+  --canvas: #080808;
+  --panel: #141414;
+  --raised: #1c1c1c;
+  --line: #303030;
+  --ink: #fafafa;
+  --muted: #a3a3a3;
+  --accent: #ff800a;
+  background: var(--canvas);
   color: var(--ink);
   font-size: 14px;
-  scrollbar-color: #ffffff38 transparent;
-  scrollbar-width: thin;
 }
-.workspace ::selection { background: #ff800a55; color: #fff; }
-.workspace .text-foreground-muted { color: var(--muted); }
-.workspace .border-border-subtle { border-color: #ffffff12; }
-.workspace button:not(:disabled), .workspace summary { cursor: pointer; }
-.workspace :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.admin-login form,
-.workspace :is(.admin-rail, .admin-drawer, .panel, .fixed[role="status"]) {
-  background: var(--glass);
-  border: 1px solid var(--line);
-  box-shadow: var(--edge), 0 12px 34px #0003;
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  backdrop-filter: blur(24px) saturate(155%);
-}
-.workspace :is(.admin-rail, .admin-drawer) {
-  border-radius: 24px;
-  background: linear-gradient(145deg, #ffffff16, transparent 47%, #ffffff06), #15151c9c;
-  scrollbar-width: none;
-}
-.workspace .admin-drawer { border-radius: 28px; }
-.admin-sections .glass-selection {
-  transform: translateX(calc(var(--index) * (100% + .25rem)));
-}
-@media (width >= 64rem) {
-  .admin-sections .glass-selection {
-    transform: translateY(calc(var(--index) * (100% + .5rem)));
-  }
-}
-.workspace aside a:not([aria-current]):hover { color: white; background-color: #ffffff0e; }
-.workspace .admin-sections a[aria-current] { color: #190d03; font-weight: 650; }
-.workspace .admin-drawer a[aria-current] {
-  color: #ffca94;
-  background: linear-gradient(135deg, #ff942b35, #ff901711);
-  box-shadow: inset 0 1px 0 #ffdaaa47, inset 0 0 0 1px #ffb35730;
-}
-.workspace .admin-sections:has(a:active) .glass-selection { scale: 1.03 .96; }
-.workspace .panel { min-width: 0; border-radius: 22px; }
-.workspace .panel:has([aria-expanded="true"]) { position: relative; z-index: 2; }
-.workspace .panel .absolute.bg-card-raised, .workspace .fixed[role="status"] {
-  background: var(--sheen), #191920f5;
-  border-color: #ffffff2b;
-}
-.workspace .stat {
-  --tint: #ff8c30;
-  background: radial-gradient(ellipse at 96% -20%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 65%), var(--glass);
-}
-.workspace .stat:nth-child(2) { --tint: #2dd4bf; }
-.workspace .stat:nth-child(3) { --tint: #a5b4fc; }
-.workspace .stat:nth-child(4) { --tint: #fb7185; }
-.workspace .stat span { box-shadow: 0 0 12px var(--tint); }
+.workspace ::selection {background: #ff800a55; color: #fff}
+.workspace input::placeholder,.workspace textarea::placeholder {color: #969696}
+.workspace input:focus,.workspace select:focus,.workspace textarea:focus {border-color: var(--accent)}
+.workspace :is(input,select,textarea):-webkit-autofill {-webkit-text-fill-color: var(--ink);box-shadow:0 0 0 100px var(--canvas) inset}
+.workspace button:not(:disabled),.workspace summary {cursor:pointer}
+.workspace :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.workspace .panel {background:var(--panel);border:1px solid #282828;border-radius:18px;box-shadow:0 4px 14px #0002;min-width:0}
 .workspace h1 {font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:650;letter-spacing:-.04em;overflow-wrap:anywhere}
 .workspace h2 {font-weight:600;letter-spacing:-.02em;font-size:17px}
-.workspace .eyebrow {font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:bold;color:#ffad62}
-
-.workspace .action, .admin-login button.bg-card-elevated {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-weight: 600;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--sheen), #ffffff0b;
-  box-shadow: var(--edge), 0 4px 10px #0002;
-}
-.workspace .action { font-size: 13px; padding: 10px 16px; }
-.workspace .action.primary { border-color: transparent; }
-.workspace .action:not(:disabled):hover, .admin-login button[aria-busy]:hover { filter: brightness(1.15); }
-.workspace .action:disabled { opacity: .5; }
-@media (prefers-reduced-motion: no-preference) {
-  .workspace :is(.action, aside a, tbody tr, input, select, textarea) {
-    transition: background-color .2s, box-shadow .2s, color .2s, border-color .2s, filter .2s, scale .25s cubic-bezier(.2,1.4,.4,1);
-  }
-  .workspace :is(.action:not(:disabled), aside a):active { scale: .95; }
-}
-
-.workspace :is(input, select, textarea, button[aria-expanded], .bg-card-inset),
-.admin-login input:not([type="checkbox"]) {
-  background: #07070e70;
-  border: 1px solid var(--line);
-  box-shadow: inset 0 2px 6px #0003, 0 1px 0 #ffffff0c;
-}
-.workspace :is(input, select, textarea, button[aria-expanded]) {
-  border-radius: 14px;
-  padding: 10px 12px;
-  min-width: 0;
-  width: 100%;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--ink);
-}
-.workspace form[role="search"] :is(input, select) { border-radius: 999px; }
-.workspace option { background: #202028; }
-.workspace label { display:grid;gap:6px;font-weight:500;font-size:13px;color:#e2dfe7;min-width:0 }
-.workspace :is(input, textarea)::placeholder { color: #a5a4b0; }
-.admin-shell :is(input:not([type="checkbox"]), select, textarea):focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px #ff800a24;
-  outline: none;
-}
-.admin-shell :is(input,select,textarea):-webkit-autofill {-webkit-text-fill-color: var(--ink);box-shadow:0 0 0 100px var(--canvas) inset}
-
+.workspace .eyebrow {font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:bold;color:#ff9c40}
+.workspace .action {display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;border:1px solid var(--line);padding:10px 15px;border-radius:10px;background:var(--raised);transition:.15s}
+.workspace .action.primary {color:#201003;background:var(--accent);border-color:var(--accent)}
+.workspace .action:hover {filter:brightness(1.16)}
+.workspace .action:active {transform:scale(.97)}
+.workspace .action:disabled {opacity:.5}
+.workspace input,.workspace select,.workspace textarea {background:var(--canvas);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;width:100%;font-size:14px;font-weight:400;color:var(--ink)}
+.workspace label {display:grid;gap:6px;font-weight:500;font-size:13px;color:#d4d4d4;min-width:0}
 .workspace table {width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
 .workspace th {font-size:10px;color:var(--muted);letter-spacing:.075em;text-transform:uppercase;background:var(--raised)}
-.workspace th,.workspace td {padding:15px 18px;border-bottom:1px solid #ffffff12}
-.workspace tbody tr:hover {background:#ffffff08}
+.workspace th,.workspace td {padding:15px 18px;border-bottom:1px solid #292929}
+.workspace tbody tr:hover {background:#1e1c1a}
 .workspace td a {font-weight:600}
-.workspace td a:hover {color:#ffb36c;text-decoration:underline}
-.workspace .pill {display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:500;text-transform:capitalize;background:#ffffff0e;color:#d4d4d4;box-shadow:inset 0 0 0 1px #ffffff10}
+.workspace td a:hover {color:#ff9c40;text-decoration:underline}
+.workspace .pill {display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:16px;font-size:12px;font-weight:500;text-transform:capitalize;background:#282828;color:#d4d4d4}
 .workspace .pill:before {content:"";background:currentColor;width:6px;height:6px;border-radius:50%}
-.workspace .pill:is(.verified,.published,.confirmed,.captured) {color:#83efc6;background:#10b98120}
-.workspace .pill:is(.pending,.draft,.unverified) {color:#ffbc75;background:#ff92241c}
-.workspace .pill:is(.cancelled,.failed) {color:#ff9494;background:#ff48561c}
+.workspace .pill:is(.verified,.published,.confirmed,.captured) {color:#6ee7b7;background:#133127}
+.workspace .pill:is(.pending,.draft,.unverified) {color:#ffbc75;background:#382410}
+.workspace .pill:is(.cancelled,.failed) {color:#ff9494;background:#3c1e21}
 .workspace dt {color:var(--muted);font-size:12px;margin-bottom:4px}
 .workspace dd {overflow-wrap:anywhere;font-weight:500}
 @media print {
   .workspace {
     color-scheme: light;
     --canvas: #fff;
+    --panel: #fff;
     --ink: #111;
     --muted: #555;
     --raised: #eee;
-    background: #fff;
     position: static;
     display: block;
     overflow: visible;
   }
   .workspace aside,.workspace .action,.workspace form {display:none}
-  .workspace .panel {background:#fff;break-inside:avoid;border-color:#ddd;box-shadow:none;backdrop-filter:none}
+  .workspace .panel {break-inside:avoid;border-color:#ddd;box-shadow:none}
+  .workspace .text-foreground-muted {color:var(--muted)}
 }
 
 .workspace .leaflet-container {
@@ -178,3 +77,32 @@
   box-shadow: 0 2px 12px #0008;
 }
 .workspace .mgt-count:hover { background: #ffba7a; }
+
+/* The section highlight follows the same spacing as the links in each orientation. */
+.workspace .admin-selection {
+  transform: translateX(calc(var(--index) * (100% + .25rem)));
+}
+@media (width >= 64rem) {
+  .workspace .admin-selection {
+    transform: translateY(calc(var(--index) * (100% + .5rem)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace .admin-selection,
+  .workspace aside :is(a, button) {
+    transition: transform .36s cubic-bezier(.23, 1.35, .42, 1), scale .32s cubic-bezier(.2, 1.65, .4, 1), background-color .18s, color .18s;
+  }
+  .workspace aside :is(a, button):active,
+  .workspace .admin-sections:has(a[aria-current]:active) .admin-selection {
+    scale: .93 .85;
+    transition-duration: 90ms;
+  }
+  .workspace #admin-drawer:not([hidden]) {
+    animation: open-drawer .25s cubic-bezier(.2, 1.25, .4, 1);
+    transform-origin: top left;
+  }
+  @keyframes open-drawer {
+    from { opacity: 0; transform: scale(.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}

@@ -33,7 +33,7 @@ export default function EventSearchForm({ params }: { params: Record<string, str
       }
       if (pinned && start.top <= target.top) return;
       pinned = start.top <= target.top;
-      // Finish narrowing before the field reaches the logo and account controls.
+      // Finish narrowing before the field reaches the header controls.
       const progress = reduceMotion.matches ? Number(start.top <= 72) : Math.min(1, (144 - start.top) / 80);
       origin.toggleAttribute("data-docking", true);
       origin.style.setProperty("--search-top", Math.max(start.top, target.top) + "px");
