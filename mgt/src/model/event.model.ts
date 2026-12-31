@@ -19,6 +19,7 @@ const eventSchema = new Schema({
     description: { type: String, required: true, trim: true },
     category: { type: String, required: true, trim: true },
     coverImageUrl: urlField,
+    isSample: { type: Boolean, immutable: true },
     createdBy: { type: Schema.Types.ObjectId, ref: "Admin", required: true, immutable: true },
 
     startsAt: { type: Date, required: true },

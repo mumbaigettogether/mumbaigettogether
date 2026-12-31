@@ -1,10 +1,11 @@
 ﻿"use client";
 
 import { useLiveSearch } from "@/components/ui/useLiveSearch";
-import { useRef, useState } from "react";
+import Navbar from "@/components/ui/Navbar";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CalendarDays, House, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export default function MobileNav() {
   const path = usePathname();
@@ -12,7 +13,7 @@ export default function MobileNav() {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const searching = searchOpen || (path === "/events" && !!query);
-  const active = searching ? null : path === "/" ? 0 : path.startsWith("/events") ? 1 : null;
+  const bar = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const initial = path === "/events" ? Object.fromEntries(
@@ -20,22 +21,43 @@ export default function MobileNav() {
   ) : {};
   const search = useLiveSearch("/events", initial, () => dialog.current?.close());
 
+  useEffect(() => {
+    const nav = bar.current;
+    if (!nav) return;
+    nav.removeAttribute("data-collapsed");
+    if (searchOpen) return;
+
+    const mobile = window.matchMedia("(width < 48rem)");
+    // Clamp elastic overscroll on phones so a bounce at the bottom doesn't reveal the bar.
+    function position() {
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(window.scrollY, bottom));
+    }
+    let anchor = position();
+    function onScroll() {
+      if (!nav || !mobile.matches) return;
+      const y = position();
+      const hidden = nav.hasAttribute("data-collapsed");
+      anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
+      if (hidden && (y === 0 || anchor - y >= 12)) {
+        nav.removeAttribute("data-collapsed");
+        anchor = y;
+      } else if (!hidden && y - anchor >= 5) {
+        nav.setAttribute("data-collapsed", "");
+        anchor = y;
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path, params, searchOpen]);
+
   return (
-    <nav aria-label="Mobile navigation" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 bg-gradient-to-t from-background via-background/90 to-transparent px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] text-foreground md:hidden">
-      <div className="mobile-glass pointer-events-auto relative isolate flex rounded-full p-1.5">
-        <span aria-hidden className="glass-selection absolute top-1.5 left-1.5 -z-10 h-12 w-16 rounded-full"
-          style={{ opacity: active === null ? 0 : 1, transform: "translateX(" + (active === 1 || path.startsWith("/events") ? 100 : 0) + "%)" }}/>
-        {[{ href: "/", label: "Home", Icon: House }, { href: "/events", label: "Events", Icon: CalendarDays }].map(({ href, label, Icon }, i) => (
-          <Link key={href} href={href} aria-label={label} aria-current={active === i ? "page" : undefined}
-            className="grid h-12 w-16 place-items-center rounded-full text-white transition duration-300 active:scale-90 aria-[current]:text-black">
-            <Icon aria-hidden size={23} strokeWidth={active === i ? 2.5 : 1.9}/>
-          </Link>
-        ))}
-      </div>
+    <nav ref={bar} aria-label="Mobile navigation" className="mobile-nav motion-safe:transition-transform motion-safe:duration-300 ease-out pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 bg-gradient-to-t from-background via-background/90 to-transparent px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] text-foreground md:hidden">
+      <Navbar mobile searching={searching}/>
       <button type="button" aria-label="Search events" aria-haspopup="dialog" aria-expanded={searchOpen}
         aria-current={searching ? "page" : undefined}
         onClick={() => { setSearchOpen(true); dialog.current?.showModal(); input.current?.focus(); }}
-        className="mobile-glass pointer-events-auto grid size-[60px] shrink-0 place-items-center rounded-full transition active:scale-90">
+        className="nav-glass pointer-events-auto grid size-[60px] shrink-0 place-items-center rounded-full transition active:scale-90">
         <Search aria-hidden size={23} />
       </button>
       <dialog ref={dialog} onClose={() => { search.cancel(); setSearchOpen(false); }} aria-labelledby="search-heading" onClick={event => {

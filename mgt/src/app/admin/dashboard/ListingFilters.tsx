@@ -15,9 +15,9 @@ export default function ListingFilters({ path, initial, placeholder, filters, ca
   const { fields, change, apply, pending } = useLiveSearch(path, initial);
   const Icon = pending ? LoaderCircle : Search;
   return (
-    <form role="search" action={path} aria-busy={pending} className="flex max-w-full flex-wrap gap-2"
+    <form role="search" action={path} aria-busy={pending} className="flex w-full max-w-full flex-wrap gap-2 sm:w-auto"
       onSubmit={e => { e.preventDefault(); apply(fields); }}>
-      {placeholder && <div className="relative max-w-full sm:w-56">
+      {placeholder && <div className="relative min-w-0 max-w-full flex-[1_1_150px] sm:w-56 sm:flex-none">
         <Icon aria-hidden size={16} className={"pointer-events-none absolute top-3.5 left-3 text-foreground-muted " + (pending ? "animate-spin" : "")}/>
         <input type="search" aria-label={placeholder} name="q" placeholder={placeholder} style={{ paddingLeft: 36 }}
           value={fields.q ?? ""} maxLength={80} onChange={e => change("q", e.target.value)}/>

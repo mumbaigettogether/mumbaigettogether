@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin";
 import DeliveryProvider from "./marketing/DeliveryProvider";
 import Sidebar from "./Sidebar";
-import "./dashboard.css";
 
 async function Workspace({ children }: { children: React.ReactNode }) {
   const admin = await currentAdmin();

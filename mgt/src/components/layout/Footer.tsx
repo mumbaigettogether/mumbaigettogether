@@ -1,5 +1,5 @@
 import { contact } from "@/lib/contact";
-﻿import Link from "next/link";
+import Link from "next/link";
 import { policies } from "@/lib/policies";
 import Logo from "@/components/ui/Logo";
 
@@ -26,11 +26,11 @@ export default function Footer() {
         <div className="col-span-2 space-y-3 md:col-span-3 xl:col-span-1">
           <h2 className="mb-4 text-base font-semibold text-foreground">Follow us</h2>
           <a href={contact.instagram.href} target="_blank" rel="noreferrer"
-            className="flex w-fit items-center gap-3 hover:text-white">
-            <span className="grid size-10 place-items-center rounded-xl bg-linear-to-tr from-amber-400 via-pink-600 to-violet-600 text-white"><contact.instagram.Icon size={25}/></span>
+            className="flex w-fit items-center gap-2 hover:text-white">
+            <contact.instagram.Icon size={16} className="shrink-0 text-primary"/>
             {contact.instagram.text}
           </a>
-          <a className="flex w-fit items-center gap-2 pt-2 hover:text-white" href={contact.phone.href}><contact.phone.Icon size={16} className="text-primary"/>{contact.phone.text}</a>
+          <a className="flex w-fit items-center gap-2 hover:text-white" href={contact.phone.href}><contact.phone.Icon size={16} className="text-primary"/>{contact.phone.text}</a>
           <a className="flex w-fit items-center gap-2 break-all hover:text-white" href={contact.email.href}><contact.email.Icon size={16} className="shrink-0 text-primary"/>{contact.email.text}</a>
         </div>
       </div>

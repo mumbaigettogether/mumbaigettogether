@@ -30,7 +30,9 @@ export async function generateMetadata({ params }: Props) {
   const event = await getEvent((await params).id);
   const summary = [when(event.startsAt) + " IST", locationLabel(event), price(event.priceInPaise),
     event.description.replace(/\s+/g, " ").trim()].join(" \u00b7 ").slice(0, 165);
-  return pageMetadata(event.title, summary, "/events/" + event._id, event.coverImageUrl);
+  return pageMetadata(event.title, summary, "/events/" + event._id, {
+    id: String(event._id), updatedAt: event.updatedAt, cover: event.coverImageUrl,
+  });
 }
 
 async function Details({ params }: Props) {
@@ -68,8 +70,8 @@ async function Details({ params }: Props) {
         </div>
         <div className="border-t border-border pt-5">
           <p className="text-2xl font-semibold">{price(event.priceInPaise)}</p>
-          {upcoming && event.registrationClosesAt && <p className="mt-1 text-sm text-foreground-muted">Registration deadline · {when(event.registrationClosesAt)} IST</p>}
-          {upcoming && <a className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-black transition active:scale-95" target="_blank" rel="noreferrer" href={"https://calendar.google.com/calendar/render?" + calendar}>
+          {upcoming && !event.isSample && event.registrationClosesAt && <p className="mt-1 text-sm text-foreground-muted">Registration deadline · {when(event.registrationClosesAt)} IST</p>}
+          {upcoming && !event.isSample && <a className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-black transition active:scale-95" target="_blank" rel="noreferrer" href={"https://calendar.google.com/calendar/render?" + calendar}>
             <CalendarPlus size={18}/>Add to Google Calendar
           </a>}
         </div>

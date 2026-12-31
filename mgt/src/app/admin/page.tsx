@@ -13,8 +13,7 @@ async function Login({ searchParams }: PageProps<"/admin">) {
 
 export default function AdminPage(props: PageProps<"/admin">) {
   return (
-    <div className="grid min-h-dvh place-items-center">
-      <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,#ff800a18,transparent_65%)]" />
+    <div className="admin-login grid min-h-dvh place-items-center py-6">
       <Suspense fallback="Loading…"><Login {...props} /></Suspense>
     </div>
   );

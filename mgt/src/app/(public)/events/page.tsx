@@ -29,9 +29,11 @@ type Props = { searchParams: Promise<EventParams> };
 
 function Hero({ params = {} }: { params?: Record<string,string> }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#161313]">
-      <Skyline/>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#161313] via-[#161313]/70 to-transparent sm:via-[#161313]/30"/>
+    <header className="relative rounded-[28px] border border-white/10 bg-[#161313]">
+      <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+        <Skyline/>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#161313] via-[#161313]/70 to-transparent sm:via-[#161313]/30"/>
+      </div>
       <div className="relative px-5 py-8 sm:px-10 sm:py-12 lg:p-14">
         <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Explore events</h1>
         <EventSearchForm params={params}/>
@@ -66,7 +68,7 @@ async function Results({ searchParams }: Props) {
   const options = Array.from(new Set([...categories, fields.category])).filter(Boolean).sort();
   return <>
     <Hero params={fields}/>
-    <div className="my-5 flex min-w-0 items-center gap-3">
+    <div className="event-tags sticky top-[72px] z-20 my-5 flex min-w-0 items-center gap-3 md:static md:z-auto">
       <div aria-label="Event suggestions" role="group" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>a]:shrink-0">
         {chips.map(({ field, label, icon: Icon }) => (
           <Link key={field} href={href({ [field]: fields[field] ? "" : "1" })} aria-current={fields[field] ? "true" : undefined}

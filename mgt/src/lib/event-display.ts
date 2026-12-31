@@ -15,7 +15,8 @@ export function locationLabel(event: Pick<IEvent, "venue" | "mode">) {
   return (event.venue?.name || event.venue?.address || "Mumbai") + (event.mode === "hybrid" ? " + virtual" : "");
 }
 
-export function availability(event: Pick<IEvent, "capacity" | "registrationClosesAt" | "startsAt">, booked: number, now: Date) {
+export function availability(event: Pick<IEvent, "capacity" | "registrationClosesAt" | "startsAt" | "isSample">, booked: number, now: Date) {
+  if (event.isSample) return "Preview only";
   if ((event.registrationClosesAt ?? event.startsAt) <= now) return "Registration closed";
   const left = event.capacity - booked;
   if (left <= 0) return "Sold out";

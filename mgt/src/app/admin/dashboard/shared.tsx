@@ -56,7 +56,7 @@ export function Heading({ title, subtitle, children }: { title: string; subtitle
 export function Stats({ values }: { values: Record<string, number | string> }) {
   return <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
     {Object.entries(values).map(([label, total], i) => (
-      <section className="panel p-4 md:p-5" key={label}>
+      <section className="panel stat p-4 md:p-5" key={label}>
         <div className="flex items-center gap-2 text-[13px] text-foreground-muted"><span className={"size-2 rounded-full " + ["bg-orange-500","bg-teal-500","bg-indigo-400","bg-rose-400"][i]} />{label}</div>
         <div className="mt-2 text-2xl font-semibold tracking-tight break-words tabular-nums md:text-3xl">{total.toLocaleString("en-IN")}</div>
       </section>
