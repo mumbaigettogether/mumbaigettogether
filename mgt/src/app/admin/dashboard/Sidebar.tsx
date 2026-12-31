@@ -1,0 +1,52 @@
+﻿"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { signOut } from "next-auth/react";
+import { UsersRound, CalendarDays, Ticket, ChartNoAxesCombined, LogOut, Plus, List, House } from "lucide-react";
+import Logo from "@/components/ui/Logo";
+
+const base = "/admin/dashboard";
+const sections = [
+  { icon: UsersRound, name: "Users", path: "", items: [["All users", ""], ["Verified", "?filter=verified"], ["Unverified", "?filter=pending"]] },
+  { icon: CalendarDays, name: "Events", path: "/events", items: [["All events", ""], ["Create event", "/new"], ["Published", "?filter=published"], ["Drafts", "?filter=draft"]] },
+  { icon: Ticket, name: "Bookings", path: "/bookings", items: [["All bookings", ""], ["Confirmed", "?filter=confirmed"], ["Pending", "?filter=pending"], ["Refunded", "?filter=refunded"]] },
+  { icon: ChartNoAxesCombined, name: "Reports", path: "/reports", items: [["Overview", ""], ["Last 30 days", "?days=30"], ["Last 90 days", "?days=90"]] },
+];
+
+
+
+export default function Sidebar({ name, email }: { name: string; email: string }) {
+  const path = usePathname().slice(base.length);
+  const query = useSearchParams();
+  const section = sections.find(item => item.path && path.startsWith(item.path)) ?? sections[0];
+  const active = path === "/events/new" ? "/new" : query.get("days") ? "?days=" + query.get("days")
+    : query.get("filter") ? "?filter=" + query.get("filter") : "";
+  return (
+    <aside className="flex shrink-0 flex-col border-b border-border-subtle bg-card-subtle lg:flex-row lg:border-r lg:border-b-0">
+      <nav aria-label="Admin" className="flex items-center justify-between gap-2 border-border-subtle bg-card-inset px-3 py-2 lg:w-[74px] lg:flex-col lg:justify-start lg:border-r lg:py-6">
+        <Link href={base} className="lg:mb-7" aria-label="Dashboard"><Logo /></Link>
+        {sections.map(({ name, icon: Icon, path }) => (
+          <Link key={name} aria-current={section.name === name ? "page" : undefined} title={name}
+            href={base + path} className="flex size-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium text-foreground-muted transition hover:bg-card-hover hover:text-foreground aria-[current]:bg-primary aria-[current]:text-background lg:size-14">
+            <Icon size={19} />{name}
+          </Link>
+        ))}
+        <Link className="hidden text-foreground-muted hover:text-primary lg:mt-auto lg:block" href="/" title="Public site"><House size={19} /></Link>
+        <button title="Log out" aria-label="Log out" className="p-2 text-foreground-muted hover:text-error-400 lg:mt-3" onClick={() => signOut({ redirectTo: "/admin" })}><LogOut size={19} /></button>
+      </nav>
+      <div className="flex gap-1 overflow-auto px-3 pb-2 lg:w-[202px] lg:flex-col lg:py-7">
+        <div className="mb-7 hidden px-3 lg:block"><span className="eyebrow">MGT ADMIN</span><h2 className="mt-1 text-lg font-semibold">{section.name}</h2></div>
+        {section.items.map(([label, suffix]) => (
+          <Link key={label} href={base + section.path + suffix} aria-current={active === suffix ? "page" : undefined}
+            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-[13px] font-medium whitespace-nowrap text-foreground-muted hover:bg-card-hover hover:text-foreground aria-[current]:bg-primary/10 aria-[current]:text-primary-300">
+            {suffix === "/new" ? <Plus size={16} /> : <List size={15} />}{label}
+          </Link>
+        ))}
+        <div className="mt-auto hidden border-t border-border-subtle px-2 pt-5 lg:block">
+          <strong className="block truncate">{name}</strong><span title={email} className="block truncate text-xs text-foreground-muted">{email}</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
