@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+import { privateMetadata } from "@/lib/metadata";
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Ticket, UserRound } from "lucide-react";
@@ -7,7 +8,11 @@ import { publicProfile } from "@/lib/profile";
 import Settings from "./Settings";
 import Bookings from "./Bookings";
 
-export const metadata = { title: "Profile" };
+export async function generateMetadata({ searchParams }: Props) {
+  return (await searchParams).tab === "bookings"
+    ? privateMetadata("My bookings", "View your reservations, payment status and meeting details.")
+    : privateMetadata("Profile", "Manage your Mumbai Get Together account and preferences.");
+}
 type Props = { searchParams: Promise<{ tab?: string; page?: string }> };
 
 async function Account({ searchParams }: Props) {
@@ -24,7 +29,7 @@ async function Account({ searchParams }: Props) {
     {bookings ? <>
       <h1 className="mb-5 text-center text-xl font-semibold">My bookings</h1>
       <Bookings memberId={user._id} page={typeof page === "string" ? page : undefined}/>
-    </> : <Settings initial={publicProfile(user)} />}
+    </> : <Settings initial={publicProfile(user)} showAccount={tab === "account"} />}
   </>;
 }
 

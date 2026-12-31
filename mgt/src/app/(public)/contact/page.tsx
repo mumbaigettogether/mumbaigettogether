@@ -1,16 +1,11 @@
-﻿import { Suspense } from "react";
-import { ArrowUpRight, Camera, Globe, Mail, Phone } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
+import { Suspense } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { currentMember } from "@/lib/profile-auth";
+import { contact } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 
-export const metadata = { title: "Contact us", description: "Contact Mumbai Get Together about events, bookings and collaborations." };
-
-const contacts = [
-  { label: "Phone", text: "+91 99205 42330", href: "tel:+919920542330", Icon: Phone },
-  { label: "Email", text: "mumbaigettogether@gmail.com", href: "mailto:mumbaigettogether@gmail.com", Icon: Mail },
-  { label: "Instagram", text: "@mumbaigettogether_mgt", href: "https://www.instagram.com/mumbaigettogether_mgt/", Icon: Camera },
-  { label: "Website", text: "www.mumbaigettogether.in", href: "https://www.mumbaigettogether.in", Icon: Globe },
-];
+export const metadata = pageMetadata("Contact us", "Reach Mumbai Get Together by phone, email or Instagram for event questions, booking help and collaborations.", "/contact");
 
 async function MemberForm() {
   const user = await currentMember();
@@ -29,7 +24,7 @@ export default function Contact() {
         <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Contact us<span className="text-primary">.</span></h1>
         <p className="mt-5 max-w-md leading-7 text-foreground-secondary">Have a question about an event, need help with a booking or want to host a meetup with us?</p>
         <address className="mt-6 divide-y divide-border-subtle not-italic">
-          {contacts.map(({ label, text, href, Icon }) => (
+          {Object.values(contact).map(({ label, text, href, Icon }) => (
             <a key={label} href={href} target={href.startsWith("https") ? "_blank" : undefined} rel="noreferrer"
               className="group flex items-center gap-3 py-4 transition hover:text-primary-300 sm:gap-4">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary-400"><Icon size={19}/></span>

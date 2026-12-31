@@ -1,7 +1,12 @@
+import { instagramProfile, interests, occupations } from "@/constant/interests.constant";
+import { invalidateAdminCache } from "@/lib/admin-cache";
 import mongoose, { Schema, models, model } from 'mongoose';
 import validator from "validator";
 
 export interface IUser {
+    marketingEmails?: boolean,
+    policiesAcceptedAt?: Date,
+    policyVersion?: string,
     createdAt?: Date,
     updatedAt?: Date,
     firstName: string,
@@ -15,12 +20,20 @@ export interface IUser {
     isEmailVerified?: boolean,
     dob?: Date,
     gender?: string,
+    city?: string,
+    area?: string,
+    occupation?: string,
+    instagramUrl?: string,
+    interests?: string[],
     bio?: string,
     role?: string
 }
 
 const userSchema = new Schema<IUser>(
     {
+        marketingEmails: { type: Boolean, default: false },
+        policiesAcceptedAt: Date,
+        policyVersion: String,
         role: {
             type: String,
             default: "USER"
@@ -90,6 +103,12 @@ const userSchema = new Schema<IUser>(
             }
         },
 
+        city: { type: String, trim: true, maxLength: 60 },
+        area: { type: String, trim: true, maxLength: 60 },
+        occupation: { type: String, enum: ["", ...occupations] },
+        instagramUrl: { type: String, trim: true, match: instagramProfile },
+        interests: { type: [{ type: String, enum: interests }], default: undefined },
+
         bio: {
             type: String,
             required: false,
@@ -103,6 +122,12 @@ const userSchema = new Schema<IUser>(
         timestamps: true
     }
 )
+
+// Invalidate after successful writes from the dashboard, signup or profile updates.
+const invalidateDirectory = async () => invalidateAdminCache("users");
+userSchema.post("save", invalidateDirectory);
+userSchema.post("insertMany", invalidateDirectory);
+userSchema.post(/^(findOneAnd(Update|Replace|Delete)|updateOne|updateMany|replaceOne|deleteOne|deleteMany)$/, invalidateDirectory);
 
 const User = (models.User as mongoose.Model<IUser> | undefined) ?? model<IUser>("User", userSchema);
 

@@ -1,6 +1,7 @@
 ﻿import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin";
+import DeliveryProvider from "./marketing/DeliveryProvider";
 import Sidebar from "./Sidebar";
 import "./dashboard.css";
 
@@ -12,7 +13,7 @@ async function Workspace({ children }: { children: React.ReactNode }) {
       <Sidebar name={[admin.firstName, admin.lastName].filter(Boolean).join(" ")} email={admin.email} />
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-[1500px] space-y-6 p-4 md:p-8 xl:p-10">
-          {children}
+          <DeliveryProvider>{children}</DeliveryProvider>
         </div>
       </div>
     </div>

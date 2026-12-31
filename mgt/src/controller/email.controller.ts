@@ -1,4 +1,5 @@
-﻿import { getAdminByEmail } from "./admin.controller";
+import { policyVersion } from "@/lib/policies";
+import { getAdminByEmail } from "./admin.controller";
 import { createHmac } from "node:crypto";
 import { getRedis } from "@/config/redis.config";
 import { generateAlphaNumericOTP } from "@/util/generateAlphaNumericOTP.util";
@@ -16,7 +17,8 @@ function otpKey(email: string, signup: boolean, admin: boolean) {
   return "mgt:otp:" + digest(email) + (admin ? ":admin" : signup ? ":signup" : ":login");
 }
 
-export async function sendUserOtpVerificationEmail(email: string, names?: { firstName: string; lastName: string }, admin = false) {
+export async function sendUserOtpVerificationEmail(email: string, names?: { firstName: string; lastName: string; policyVersion: string }, admin = false) {
+  if (names && names.policyVersion !== policyVersion) throw new Error("Policy agreement required");
   const redis = getRedis();
   const key = otpKey(email, !!names, admin);
   const cooldown = "mgt:cooldown:" + digest(email + ":" + admin);
@@ -37,7 +39,7 @@ export async function sendUserOtpVerificationEmail(email: string, names?: { firs
         await redis.del(cooldown);
         return 409;
       }
-      if (!member) await createUser({ email, ...names, method: "WebApp", isEmailVerified: false });
+      if (!member) await createUser({ email, ...names, policiesAcceptedAt: new Date(), method: "WebApp", isEmailVerified: false });
     }
     const code = generateAlphaNumericOTP();
     const hash = digest(key + ":" + code);

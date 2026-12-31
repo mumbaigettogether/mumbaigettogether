@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import { pageMetadata } from "@/lib/metadata";
+import Link from "next/link";
 import { ArrowRight, Dices, Footprints, MessagesSquare } from "lucide-react";
 import Skyline from "../events/Skyline";
 
-export const metadata = { title: "About us", description: "Meet the Mumbai Get Together community through local meetups, games, treks and virtual events." };
+export const metadata = pageMetadata("About us", "Discover Mumbai Get Together, a community for social meetups, games, treks and virtual events.", "/about");
 
 const activities = [
   { Icon: MessagesSquare, title: "Social meetups", text: "Come on your own or bring a friend. Meet people from other parts of the city and find out what you have in common." },

@@ -1,4 +1,6 @@
-﻿import NextAuth, { CredentialsSignin } from "next-auth";
+import { policyVersion } from "@/lib/policies";
+import { takeConsent } from "@/lib/google-consent";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { hashPassword } from "@/lib/password";
@@ -35,6 +37,10 @@ declare module "@auth/core/jwt" {
   }
 }
 
+class ConsentRequired extends CredentialsSignin {
+  code = "consent";
+}
+
 class MissingAccount extends CredentialsSignin {
   code = "missing";
 }
@@ -68,12 +74,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
     Credentials({
-      async authorize({ email, password, firstName, lastName, mode, otp, remember }) {
+      async authorize({ email, password, firstName, lastName, mode, otp, remember, acceptedVersion }) {
         if (typeof email !== "string") return null;
         const address = email.trim().toLowerCase();
         let user = await getUserByEmail(address);
         if (mode === "signup" || mode === "otp") {
           const signup = mode === "signup";
+          if ((signup || !user || (!user.isEmailVerified && (user.method === "WebApp" || user.policyVersion !== policyVersion))) &&
+              acceptedVersion !== policyVersion) throw new ConsentRequired();
           if (typeof otp !== "string" || !await validateUserOtpVerificationEmail(address, otp, signup)) return null;
           if (signup) {
             if (!user || user.isEmailVerified || user.method !== "WebApp" ||
@@ -84,12 +92,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             user.lastName = lastName;
             user.password = await hashPassword(password);
           } else if (!user) {
-            user = await createUser({ email: address, firstName: "Member", method: "WebApp", isEmailVerified: true });
+            user = await createUser({ email: address, firstName: "Member", policyVersion, policiesAcceptedAt: new Date(), method: "WebApp", isEmailVerified: true });
           } else if (!user.isEmailVerified) {
             // Never activate a password supplied before the mailbox owner verified it.
             user.password = undefined;
           }
           if (!user.isEmailVerified) {
+            if (acceptedVersion === policyVersion) {
+              user.policyVersion = policyVersion;
+              user.policiesAcceptedAt = new Date();
+            }
             user.isEmailVerified = true;
             await user.save();
           }
@@ -115,7 +127,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const admin = await getAdminByEmail(profile.email.trim().toLowerCase());
         if (!admin) return "/admin?error=access";
       }
-      if (account?.provider === "google" && (await loginState(false)).seconds) return "/signin?error=locked";
+      if (account?.provider === "google") {
+        if ((await loginState(false)).seconds) return "/signin?error=locked";
+        if (!profile?.email || !profile.sub) return false;
+        const accepted = await takeConsent();
+        const email = profile.email.toLowerCase();
+        const existing = await getUserByEmail(email);
+        if (existing) return existing.googleId === profile.sub;
+        if (!accepted) return "/signin?error=consent";
+        await createUser({
+          firstName: profile.given_name || profile.name || "Member",
+          lastName: profile.family_name ?? "",
+          email, isEmailVerified: profile.email_verified === true, picture: profile.picture ?? "",
+          method: "Google", googleId: profile.sub, policyVersion, policiesAcceptedAt: new Date(),
+        });
+      }
       return true;
     },
     async jwt({ token, account, profile, user }) {
@@ -140,12 +166,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           isEmailVerified: profile.email_verified === true,
           picture: profile.picture ?? "",
         };
-        const existing = await getUserByEmail(google.email);
-        // Never link a Google identity to a password account by matching email.
-        if (existing && existing.googleId !== profile.sub) throw new Error("Account provider mismatch");
-        const member = existing ?? await createUser({
-          ...google, method: "Google", googleId: profile.sub,
-        });
+        const member = await getUserByEmail(google.email);
+        if (!member || member.googleId !== profile.sub) return null;
         if (google.isEmailVerified) token.memberId = String(member._id);
         token.google = google;
         token.email = google.email;

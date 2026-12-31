@@ -1,32 +1,40 @@
-﻿import { connection } from "next/server";
+import { pageMetadata } from "@/lib/metadata";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarDays, CalendarRange, Check, Search, Ticket, Video } from "lucide-react";
+import { CalendarDays, CalendarRange, Check, Ticket, Video } from "lucide-react";
 import { connectDB } from "@/config/mongodb.config";
 import Event from "@/model/event.model";
 import Booking from "@/model/booking.model";
 import EventCard from "@/components/ui/EventCard";
 import Pagination, { pageNumber } from "@/components/ui/Pagination";
 import { eventSearch, pageSize, type EventParams } from "@/lib/event-search";
+import EventSearchForm from "./EventSearchForm";
 import FilterSheet from "./FilterSheet";
 import Skyline from "./Skyline";
 
-export const metadata = { title: "Events", description: "Browse upcoming events, meetups and activities in Mumbai." };
+export async function generateMetadata({ searchParams }: Props) {
+  await connection();
+  const { fields, href, page, filtered } = eventSearch(await searchParams, new Date());
+  const labels = [fields.category, fields.free && "Free", fields.online && "Virtual", fields.weekend && "This weekend"].filter(Boolean);
+  const current = /^\d{1,6}$/.test(page) && Number(page) > 1 ? page : "";
+  const title = (fields.q ? "Event search" : [...labels, "Events in Mumbai"].join(" \u00b7 ")) + (current ? " \u00b7 Page " + current : "");
+  const description = "Find upcoming " + (labels.length ? labels.join(", ") + " " : "") + "events, social meetups and activities with Mumbai Get Together.";
+  return {
+    ...pageMetadata(title, description, fields.q ? "/events" : href({ page: current, sort: "" })),
+    ...(filtered || fields.sort ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 type Props = { searchParams: Promise<EventParams> };
 
-function Hero({ q = "", params = {} }: { q?: string; params?: Record<string,string> }) {
+function Hero({ params = {} }: { params?: Record<string,string> }) {
   return (
     <header className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#161313]">
       <Skyline/>
       <div className="absolute inset-0 bg-gradient-to-r from-[#161313] via-[#161313]/70 to-transparent sm:via-[#161313]/30"/>
       <div className="relative px-5 py-8 sm:px-10 sm:py-12 lg:p-14">
         <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Explore events</h1>
-        <form action="/events" role="search" className="flex max-w-md items-center rounded-full border border-white/20 bg-background/90 p-1.5 pl-5 backdrop-blur-lg focus-within:border-primary">
-          {Object.entries(params).map(([key, value]) => key !== "q" && value && <input key={key} type="hidden" name={key} value={value}/>)}
-          <input key={q} aria-label="Search events" type="search" name="q" defaultValue={q} maxLength={80} placeholder="Event, category or venue"
-            className="min-w-0 flex-1 outline-none placeholder:text-foreground-muted sm:text-sm"/>
-          <button aria-label="Search" className="ml-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-primary text-black transition hover:bg-primary-400 active:scale-95"><Search size={20}/></button>
-        </form>
+        <EventSearchForm params={params}/>
       </div>
     </header>
   );
@@ -57,7 +65,7 @@ async function Results({ searchParams }: Props) {
   ] as const;
   const options = Array.from(new Set([...categories, fields.category])).filter(Boolean).sort();
   return <>
-    <Hero q={fields.q} params={fields}/>
+    <Hero params={fields}/>
     <div className="my-5 flex min-w-0 items-center gap-3">
       <div aria-label="Event suggestions" role="group" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>a]:shrink-0">
         {chips.map(({ field, label, icon: Icon }) => (

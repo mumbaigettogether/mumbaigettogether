@@ -1,4 +1,7 @@
-﻿import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { sendPromotion } from "@/service/marketing.service";
+import Event from "@/model/event.model";
+import User from "@/model/user.model";
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 const bookingSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
@@ -18,6 +21,7 @@ const bookingSchema = new Schema({
   razorpayRefundId: { type: String, unique: true, sparse: true, trim: true },
   paidAt: Date,
   checkedInAt: Date,
+  promotionClaimedAt: { type: Date, select: false },
 }, { timestamps: true, optimisticConcurrency: true });
 
 bookingSchema.pre("validate", function () {
@@ -35,6 +39,52 @@ bookingSchema.pre("validate", function () {
     this.invalidate("status", "Refund details are incomplete.");
   }
   if (this.checkedInAt && this.status !== "confirmed") this.invalidate("checkedInAt", "Confirm the booking first.");
+});
+
+// Trigger only on confirmation. A check-in, edit or a repeated payment callback must not send twice.
+async function bookingPromotion(id: unknown) {
+  try {
+    const booking = await Booking.findOne({ _id: id, status: "confirmed", promotionClaimedAt: null })
+      .select("user event").lean();
+    if (!booking) return;
+    const [user, event] = await Promise.all([
+      User.findOne({ _id: booking.user, isEmailVerified: true, marketingEmails: true })
+        .select("firstName lastName email isEmailVerified marketingEmails").lean(),
+      Event.findById(booking.event).select("title").lean(),
+    ]);
+    if (!user || !event) return;
+    const claimed = await Booking.updateOne({ _id: id, status: "confirmed", promotionClaimedAt: null },
+      { $set: { promotionClaimedAt: new Date() } }, { timestamps: false });
+    if (claimed.modifiedCount === 1) await sendPromotion(user, event.title);
+  } catch {
+    // A mail provider error must never reverse or fail a successful booking.
+    console.error("Booking promotion could not be sent");
+  }
+}
+
+bookingSchema.pre("save", function () {
+  this.$locals.notify = this.status === "confirmed" && (this.isNew || this.isModified("status"));
+});
+bookingSchema.post("save", async function (doc) {
+  if (doc.$locals.notify) await bookingPromotion(doc._id);
+});
+bookingSchema.post("insertMany", async function (docs: unknown) {
+  if (!Array.isArray(docs)) return;
+  for (const doc of docs) if (doc.status === "confirmed") await bookingPromotion(doc._id);
+});
+
+function setsConfirmed(update: unknown) {
+  const change = update as { status?: string; $set?: { status?: string } } | null;
+  return (change?.$set?.status ?? change?.status) === "confirmed";
+}
+bookingSchema.post("findOneAndUpdate", async function (doc) {
+  if (doc?._id && setsConfirmed(this.getUpdate())) await bookingPromotion(doc._id);
+});
+bookingSchema.post("updateOne", async function (result) {
+  const id = result.upsertedId ?? this.getFilter()._id;
+  if (id && (result.modifiedCount || result.upsertedCount) && setsConfirmed(this.getUpdate())) {
+    await bookingPromotion(id);
+  }
 });
 
 // One participant per confirmed reservation. Failed payment retries retain their own records.

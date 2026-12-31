@@ -6,7 +6,8 @@ import { auth } from "@/auth";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Sign Up or Log In | MGT",
+  title: "Sign up or log in",
+  robots: { index: false, follow: false },
   description: "Join Mumbai Get Together or log in to your account.",
 };
 
@@ -15,7 +16,7 @@ async function SignupSession({ searchParams }: PageProps<"/signin">) {
   const returning = onboarding === "google" && !error;
   const google = returning ? (await auth())?.google : undefined;
   if (google && (await currentMember())?.phone) redirect("/");
-  return <AuthForm initialGoogle={google} failed={!!error || (returning && !google)} />;
+  return <AuthForm initialGoogle={google} needsConsent={error === "consent"} failed={(!!error && error !== "consent") || (returning && !google)} />;
 }
 
 export default function SignIn(props: PageProps<"/signin">) {

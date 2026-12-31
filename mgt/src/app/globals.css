@@ -3,3 +3,19 @@
 
 html:has(dialog[open]) { overflow: hidden; }
 html:has(header.fixed) { scroll-padding-top: 80px; }
+
+.mobile-glass {
+  background: linear-gradient(145deg, #fff2, transparent 46%, #fff1), #191919a8;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 8px 28px #0006, inset 0 1px 1px #ffffff80, inset 0 -1px 1px #fff3, inset 0 0 0 1px #ffffff1f;
+}
+.glass-selection, .mobile-glass[aria-current] {
+  color: #150a02;
+  background: linear-gradient(155deg, #ffd39d 0%, #ff9c40 32%, #ff800a 80%);
+  box-shadow: inset 0 1px 2px #ffffffb3, inset 0 -2px 4px #ba450055, 0 3px 15px #ff800a38;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glass-selection { transition: transform .42s cubic-bezier(.23,1.38,.42,1), opacity .2s ease; }
+  .mobile-glass:has(a:active) .glass-selection { scale: 1.06 .94; }
+}

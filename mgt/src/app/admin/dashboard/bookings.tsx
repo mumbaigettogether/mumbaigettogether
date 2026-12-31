@@ -18,6 +18,7 @@ export async function Bookings({ query }: { query: Query }) {
     Booking.find(filter).sort({ createdAt: -1, _id: -1 }).skip((pageNum(query)-1)*limit).limit(limit).lean(),
     Booking.countDocuments(filter),
     Booking.aggregate<{ _id: string; total: number; amount: number }>([
+      { $match: filter },
       { $group: { _id: "$status", total: { $sum: 1 }, amount: { $sum: { $cond: [{ $eq: ["$paymentStatus","captured"] }, "$amountInPaise", 0] } } } },
     ]),
   ]);
@@ -27,7 +28,7 @@ export async function Bookings({ query }: { query: Query }) {
   ]);
   return <>
     <Heading title="Bookings" subtitle="Reservations, Razorpay references and check-ins."/>
-    <Stats values={{ "All bookings": groups.reduce((n,g)=>n+g.total,0), Confirmed: groups.find(g=>g._id==="confirmed")?.total ?? 0,
+    <Stats values={{ "Bookings": groups.reduce((n,g)=>n+g.total,0), Confirmed: groups.find(g=>g._id==="confirmed")?.total ?? 0,
       Pending: groups.find(g=>g._id==="pending")?.total ?? 0, Captured: money(groups.reduce((n,g)=>n+g.amount,0)) }}/>
     <Listing title="Reservations" path={path} query={query} total={total} filters={statuses} placeholder="Order or payment ID"
       columns={["Booking","Participant","Event","Date","Amount","Payment","Status"]}

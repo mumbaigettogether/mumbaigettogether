@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { ChevronLeft, ChevronRight, CircleHelp, Languages, LogOut, Pencil, ShieldCheck, X } from "lucide-react";
+import { ExtraFields, LocationFields, MarketingPreference, readExtras } from "@/components/ui/MemberFields";
 import Avatar from "@/components/ui/Avatar";
 import InputField, { fieldStyle } from "@/components/ui/InputField";
 import AuthButton from "@/components/ui/AuthButton";
@@ -13,9 +14,9 @@ const row = "flex w-full cursor-pointer items-center gap-3 px-5 py-5 text-left t
 const panel = "overflow-hidden rounded-3xl border border-white/10 bg-card/95 shadow-xl";
 const icon = "grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 active:scale-95";
 
-export default function Settings({ initial }: { initial: Profile }) {
+export default function Settings({ initial, showAccount = false }: { initial: Profile; showAccount?: boolean }) {
   const [profile, setProfile] = useState(initial);
-  const [account, setAccount] = useState(false);
+  const [account, setAccount] = useState(showAccount);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,7 +30,9 @@ export default function Settings({ initial }: { initial: Profile }) {
     setBusy(true);
     setMessage("");
     try {
-      const updated = await saveProfile(profile.email, Object.fromEntries(form));
+      const updated = await saveProfile(profile.email, {
+        ...Object.fromEntries(form), marketingEmails: form.has("marketingEmails"), city: String(form.get("city") ?? ""), area: String(form.get("area") ?? ""), ...readExtras(form),
+      });
       setProfile(updated);
       setEditing(false);
       setMessage("Profile updated.");
@@ -74,10 +77,7 @@ export default function Settings({ initial }: { initial: Profile }) {
             <Languages size={19} />Language<span className="ml-auto text-foreground-muted">English</span><ChevronRight size={18} />
           </button>
           {section === "language" && <p className="p-5 text-sm text-foreground-muted">English is currently the only available language.</p>}
-          <button className={row} aria-expanded={section === "privacy"} onClick={() => toggle("privacy")}>
-            <ShieldCheck size={19} />Privacy of Use<ChevronRight className="ml-auto" size={18} />
-          </button>
-          {section === "privacy" && <p className="p-5 text-sm text-foreground-muted">You can review your saved details in Profile. Email and phone are locked after setup. Contact support to request a correction.</p>}
+          <Link href="/legal/privacy-policy" className={row}><ShieldCheck size={19}/>Privacy Policy<ChevronRight className="ml-auto" size={18}/></Link>
           <Link href="/contact" className={row}><CircleHelp size={19} />Help &amp; Support<ChevronRight className="ml-auto" size={18} /></Link>
           <button className={row + " text-error-400"} disabled={busy} onClick={async () => {
             setBusy(true);
@@ -108,7 +108,10 @@ export default function Settings({ initial }: { initial: Profile }) {
                 {["Male", "Female", "Other"].map(value => <option key={value}>{value}</option>)}
               </select>
             </label>
+            <LocationFields initial={profile} required={!!profile.city}/>
+            <ExtraFields initial={profile} readOnly={!editing}/>
             <InputField label="Bio" name="bio" defaultValue={profile.bio} minLength={3} maxLength={256} />
+            <MarketingPreference checked={profile.marketingEmails}/>
             {editing && <AuthButton loading={busy}>Update</AuthButton>}
           </fieldset>
         </form>

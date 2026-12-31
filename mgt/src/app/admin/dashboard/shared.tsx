@@ -1,11 +1,12 @@
 ﻿import Link from "next/link";
-import { Search, ArrowUpRight } from "lucide-react";
+import ListingFilters from "./ListingFilters";
+import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { isObjectIdOrHexString } from "mongoose";
 
 export const base = "/admin/dashboard";
-export type Query = { q?: string; filter?: string; page?: string; days?: string; saved?: string };
+export type Query = { eventId?: string; audience?: string; q?: string; filter?: string; category?: string; page?: string; days?: string; saved?: string };
 export const limit = 12;
 export const pageNum = (query: Query) => Math.max(1, Math.min(100000, Math.floor(Number(query.page) || 1)));
 export function validId(id: string) {
@@ -77,23 +78,33 @@ export function search(query: Query) {
   return new RegExp((query.q ?? "").trim().slice(0,80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 }
 
-export function Listing({ title, columns, rows, total, query, path, filters, placeholder }: {
+export function personSearch(query: Query) {
+  const pattern = search(query);
+  return query.q ? { $or: [
+    { firstName: pattern }, { lastName: pattern }, { email: pattern }, { phone: pattern },
+    { $expr: { $regexMatch: { input: { $concat: ["$firstName", " ", { $ifNull: ["$lastName", ""] }] }, regex: pattern } } },
+  ] } : {};
+}
+
+export function Listing({ title, columns, rows, total, query, path, filters, categories, placeholder }: {
   title: string; columns: string[]; rows: { id: string; cells: ReactNode[] }[]; total: number;
-  query: Query; path: string; filters?: string[]; placeholder?: string;
+  query: Query; path: string; filters?: string[]; categories?: string[]; placeholder?: string;
 }) {
   const page = pageNum(query);
-  const url = (n: number) => path + "?" + new URLSearchParams({ page: String(n), q: query.q ?? "", filter: query.filter ?? "" });
+  const fields = {
+    ...(query.eventId ? { eventId: query.eventId } : {}),
+    ...(query.days ? { days: query.days } : {}),
+    ...(query.audience ? { audience: query.audience } : {}),
+    ...(placeholder && query.q ? { q: query.q } : {}),
+    ...(filters && query.filter ? { filter: query.filter } : {}),
+    ...(categories && query.category ? { category: query.category } : {}),
+  };
+  const url = (n: number) => path + "?" + new URLSearchParams({ ...fields, page: String(n) });
   return <section className="panel overflow-hidden">
     <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-      <h2>{title} <span className="ml-1 text-sm font-normal text-foreground-muted">{total}</span></h2>
-      {(placeholder || filters) && <form action={path} key={url(page)} className="flex max-w-full flex-wrap gap-2">
-        {placeholder && <div className="max-w-full sm:w-52"><input aria-label="Search" name="q" placeholder={placeholder} defaultValue={query.q} maxLength={80} /></div>}
-        {filters && <div><select aria-label="Filter" name="filter" defaultValue={query.filter}>
-          <option value="">All</option>{filters.map(f => <option key={f} value={f}>{f[0].toUpperCase()+f.slice(1)}</option>)}
-        </select></div>}
-        <button className="action" aria-label="Apply search and filter"><Search size={16} /></button>
-        {(query.q || query.filter) && <Link className="action" href={path}>Reset</Link>}
-      </form>}
+      <h2 aria-live="polite">{title} <span className="ml-1 text-sm font-normal text-foreground-muted">{total}</span></h2>
+      {(placeholder || filters || categories) && <ListingFilters key={path} initial={fields} path={path}
+        placeholder={placeholder} filters={filters} categories={categories}/>}
     </div>
     <div className="overflow-x-auto"><table><thead><tr>{columns.map(c => <th key={c}>{c}</th>)}</tr></thead>
       <tbody>{rows.map(row => <tr key={row.id}>{row.cells.map((cell, i) => <td key={columns[i]}>{cell}</td>)}</tr>)}</tbody>

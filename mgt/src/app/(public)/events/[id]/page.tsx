@@ -1,5 +1,6 @@
-﻿import { connection } from "next/server";
-import { Suspense } from "react";
+import { connection } from "next/server";
+import { pageMetadata } from "@/lib/metadata";
+import { cache, Suspense } from "react";
 import { isObjectIdOrHexString } from "mongoose";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,13 +17,25 @@ function calendarDate(value: Date) {
   return value.toISOString().replace(/[-:]/g, "").replace(".000", "");
 }
 
-async function Details({ params }: Props) {
+const getEvent = cache(async (id: string) => {
   await connection();
-  const { id } = await params;
   if (!isObjectIdOrHexString(id)) notFound();
   await connectDB();
   const event = await Event.findOne({ _id: id, status: { $in: ["published", "completed"] } }).lean();
   if (!event) notFound();
+  return event;
+});
+
+export async function generateMetadata({ params }: Props) {
+  const event = await getEvent((await params).id);
+  const summary = [when(event.startsAt) + " IST", locationLabel(event), price(event.priceInPaise),
+    event.description.replace(/\s+/g, " ").trim()].join(" \u00b7 ").slice(0, 165);
+  return pageMetadata(event.title, summary, "/events/" + event._id, event.coverImageUrl);
+}
+
+async function Details({ params }: Props) {
+  const { id } = await params;
+  const event = await getEvent(id);
   const now = new Date();
   const booked = await Booking.countDocuments({ event: event._id, status: "confirmed" });
   const venue = locationLabel(event);

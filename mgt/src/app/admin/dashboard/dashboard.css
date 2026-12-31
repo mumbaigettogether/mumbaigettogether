@@ -57,3 +57,23 @@
   .workspace .panel {break-inside:avoid;border-color:#ddd;box-shadow:none}
   .workspace .text-foreground-muted {color:var(--muted)}
 }
+
+.workspace .leaflet-container {
+  background: #15191f;
+  font: inherit;
+}
+.workspace .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.88) saturate(.55); }
+.workspace .leaflet-control-zoom a { background: #202020; color: #fff; border-color: #555; }
+.workspace .leaflet-control-attribution { background: #151515e8; color: #eee; font-size: 11px; }
+.workspace .leaflet-control-attribution a { color: #ffb96e; }
+.workspace .mgt-count {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  border-radius: 50%;
+  background: #ff8b23;
+  color: #140900;
+  border: 2px solid #ffdda9;
+  box-shadow: 0 2px 12px #0008;
+}
+.workspace .mgt-count:hover { background: #ffba7a; }

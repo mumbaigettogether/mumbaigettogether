@@ -5,6 +5,9 @@ export function publicProfile(user: IUser) {
     firstName: user.firstName, lastName: user.lastName ?? "", email: user.email,
     method: user.method, picture: user.picture ?? "", phone: user.phone ?? "",
     dob: user.dob?.toISOString().slice(0, 10) ?? "", gender: user.gender ?? "",
+    city: user.city ?? "", area: user.area ?? "", occupation: user.occupation ?? "",
+    instagramUrl: user.instagramUrl ?? "", interests: user.interests ?? [],
+    marketingEmails: !!user.marketingEmails,
     bio: user.bio ?? "", isEmailVerified: !!user.isEmailVerified,
   };
 }

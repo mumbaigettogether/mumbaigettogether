@@ -1,26 +1,33 @@
-﻿import { notFound } from "next/navigation";
+import { adminCache } from "@/lib/admin-cache";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChartNoAxesCombined } from "lucide-react";
 import User from "@/model/user.model";
 import Booking from "@/model/booking.model";
 import Event from "@/model/event.model";
 import Avatar from "@/components/ui/Avatar";
-import { age, base, counts, date, Details, Heading, limit, Listing, money, name, pageNum, Query, search, Stats, Status, validId } from "./shared";
+import { age, base, counts, date, Details, External, Heading, limit, Listing, money, name, pageNum, Query, personSearch, Stats, Status, validId } from "./shared";
 import Chart from "./Chart";
 import EditForm from "./EditForm";
 
+
 export async function Users({ query }: { query: Query }) {
   const filter = {
-    ...(query.q && { $or: ["firstName", "lastName", "email", "phone"].map(key => ({ [key]: search(query) })) }),
+    ...personSearch(query),
     ...(["verified","pending"].includes(query.filter ?? "") && { isEmailVerified: query.filter === "verified" }),
     ...(["Male","Female","Other"].includes(query.filter ?? "") && { gender: query.filter }),
   };
-  const [members, total, groups] = await Promise.all([
-    User.find(filter).select("firstName lastName email picture gender dob phone isEmailVerified createdAt")
-      .sort({ createdAt: -1, _id: -1 }).skip((pageNum(query)-1)*limit).limit(limit).lean(),
-    User.countDocuments(filter),
-    User.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$gender", n: { $sum: 1 } } }]),
-  ]);
+  const { members, groups } = await adminCache("users", "list", [query.q ?? "", query.filter ?? "", pageNum(query)], async () => {
+    const [members, groups] = await Promise.all([
+      User.find(filter).select("firstName lastName email picture gender dob phone isEmailVerified createdAt")
+        .sort({ createdAt: -1, _id: -1 }).skip((pageNum(query) - 1) * limit).limit(limit).lean(),
+      User.aggregate<{ _id: string; n: number }>([
+        { $match: filter },
+        { $group: { _id: "$gender", n: { $sum: 1 } } },
+      ]),
+    ]);
+    return { members, groups };
+  });
   const stats = await Booking.aggregate<{ _id: string; joined: number }>([
     { $match: { user: { $in: members.map(m => m._id) }, status: "confirmed" } },
     { $group: { _id: "$user", joined: { $sum: 1 } } },
@@ -33,7 +40,7 @@ export async function Users({ query }: { query: Query }) {
       <Link href={base+"/reports"} className="action"><ChartNoAxesCombined size={16}/>View reports</Link>
     </Heading>
     <Stats values={{ "Total users": all, Male: male, Female: female, "Other / unspecified": all-male-female }} />
-    <Listing title="User directory" path={base} query={query} total={total} placeholder="Search users" filters={["verified","pending","Male","Female","Other"]}
+    <Listing title="User directory" path={base} query={query} total={all} placeholder="Search users" filters={["verified","pending","Male","Female","Other"]}
       columns={["Name", "Age", "Gender", "Phone", "Events", "Joined", "Email status"]}
       rows={members.map(m=>({
         id: String(m._id), cells: [
@@ -47,7 +54,8 @@ export async function Users({ query }: { query: Query }) {
 }
 
 export async function UserDetails({ id, query }: { id: string; query: Query }) {
-  const member = await User.findById(validId(id)).select("-password -googleId").lean();
+  const member = await adminCache("users", "detail", [validId(id)], async () =>
+    User.findById(id).select("firstName lastName email picture gender dob phone isEmailVerified createdAt method bio city area occupation instagramUrl interests").lean());
   if (!member) notFound();
   const bookings = await Booking.find({ user: id }).sort({ createdAt: -1 }).lean();
   const joined = bookings.filter(b=>b.status === "confirmed");
@@ -59,7 +67,9 @@ export async function UserDetails({ id, query }: { id: string; query: Query }) {
     <Stats values={{ "Events joined": joined.length, "Checked in": joined.filter(b=>b.checkedInAt).length, Bookings: bookings.length,
       "Captured payments": money(bookings.filter(b=>b.paymentStatus==="captured").reduce((sum,b)=>sum+b.amountInPaise,0)) }} />
     <Details fields={{ Phone: member.phone, Gender: member.gender, "Date of birth": date(member.dob), Joined: date(member.createdAt),
-      "Email status": <Status value={member.isEmailVerified ? "verified" : "unverified"}/>, "Sign-in method": member.method, Bio: member.bio }} />
+      "Email status": <Status value={member.isEmailVerified ? "verified" : "unverified"}/>, "Sign-in method": member.method, City: member.city, Area: member.area,
+      "Study or work": member.occupation, Instagram: <External url={member.instagramUrl}/>,
+      Interests: member.interests?.join(", "), Bio: member.bio }} />
     <details className="panel space-y-5 p-5"><summary className="font-semibold">Edit user details</summary>
       <EditForm action="user" id={id} submit="Update user">
         <div className="grid gap-4 sm:grid-cols-2">

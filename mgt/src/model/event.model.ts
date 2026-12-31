@@ -1,4 +1,5 @@
-﻿import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { invalidateAdminCache } from "@/lib/admin-cache";
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import validator from "validator";
 
 const urlField = {
@@ -77,6 +78,12 @@ eventSchema.pre("validate", function () {
 eventSchema.index({ status: 1, startsAt: 1 });
 
 export type IEvent = InferSchemaType<typeof eventSchema>;
+
+// Invalidate after successful writes from the dashboard, signup or profile updates.
+const invalidateDirectory = async () => invalidateAdminCache("events");
+eventSchema.post("save", invalidateDirectory);
+eventSchema.post("insertMany", invalidateDirectory);
+eventSchema.post(/^(findOneAnd(Update|Replace|Delete)|updateOne|updateMany|replaceOne|deleteOne|deleteMany)$/, invalidateDirectory);
 
 const Event = (models.Event as Model<IEvent> | undefined) ?? model<IEvent>("Event", eventSchema);
 
