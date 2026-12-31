@@ -10,12 +10,9 @@ async function AccountLink() {
   const member = await currentMember();
   if (!member) {
     return (
-      <>
-        <Link href="/" className="order-first" aria-label="Mumbai Get Together home"><Logo /></Link>
         <Link href="/signin" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-400 active:scale-95">
           Sign In
         </Link>
-      </>
     );
   }
 
@@ -35,10 +32,12 @@ async function AccountLink() {
 export default function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex h-[72px] items-center justify-between px-4 sm:px-10 md:px-16 md:max-lg:has-[.member-link]:px-4 2xl:px-20">
+      <Link href="/" className="header-logo order-first shrink-0" aria-label="Mumbai Get Together home"><Logo /></Link>
       <span data-search-dock aria-hidden className="pointer-events-none mx-2 h-12 flex-1 md:hidden" />
       <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
         <Suspense fallback={<div className="h-10" />}><Navbar /></Suspense>
       </nav>
+      <div id="home-search-slot" className="hidden" />
       <Suspense fallback={<span className="order-first size-10 animate-pulse rounded-full bg-card" />}>
         <AccountLink />
       </Suspense>

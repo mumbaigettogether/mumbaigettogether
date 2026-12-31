@@ -51,7 +51,7 @@ export default function ContactForm({ details }: { details: Details | null }) {
           required defaultValue={details?.contact} disabled={!!details?.contact}/>
         <label className="grid gap-2 text-sm text-foreground-secondary">Message
           <textarea name="message" required maxLength={3000} placeholder="How can we help?" rows={5}
-            className={fieldStyle + " min-h-32 resize-y rounded-2xl py-3"}/>
+            className={fieldStyle + " min-h-32 resize-y rounded-xl py-3"}/>
         </label>
       </fieldset>
       {error && <p role="alert" className="text-sm text-error-400">{error}</p>}

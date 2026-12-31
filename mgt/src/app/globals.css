@@ -4,6 +4,47 @@
 html:has(dialog[open]) { overflow: hidden; }
 html:has(header.fixed) { scroll-padding-top: 80px; }
 
+header:has(.member-link) .header-logo { display: none; }
+body:has(.home-page) header.fixed .header-logo {
+  display: block;
+  order: 1;
+}
+body:has(.home-page) header.fixed a[href="/signin"] { order: -1; }
+@media (width >= 48rem) {
+  body:has(.home-page) header.fixed {
+    gap: 1rem;
+    box-shadow: 0 8px 12px #08080899;
+  }
+  body:has(.home-page) #home-search-slot {
+    display: flex;
+    width: clamp(12rem, 22vw, 24rem);
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+@media (width >= 70rem) {
+  /* Reserve room for half the centered nav, the logo, padding and gaps. */
+  body:has(.home-page) #home-search-slot { max-width: calc(50% - 17rem); }
+}
+@media (48rem <= width < 70rem) {
+  body:has(.home-page) header.fixed { padding-inline: 1rem; gap: .75rem; }
+  body:has(.home-page) header.fixed nav { position: static; translate: none; margin-left: auto; }
+  body:has(.home-page) header.fixed nav .nav-glass > * { width: 4.5rem; }
+}
+body:has(.home-page) header.fixed,
+.home-search::before {
+  @apply bg-background;
+}
+.home-search::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(72px + 4rem + 20px);
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(black calc(100% - 20px), transparent);
+}
+
 .mobile-nav[data-collapsed]:not(:has(:focus-visible)) {
   transform: translateY(100%);
 }

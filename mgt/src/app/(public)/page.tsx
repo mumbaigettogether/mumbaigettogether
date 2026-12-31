@@ -164,7 +164,7 @@ function Shortcuts() {
 
 export default function Home(props: PageProps<"/">) {
   return (
-    <div className="mx-auto max-w-[1440px] [color-scheme:dark]">
+    <div className="home-page mx-auto max-w-[1440px] [color-scheme:dark]">
       <Suspense fallback={<div role="status" className="animate-pulse rounded-3xl bg-card p-10">Loading meetups...</div>}>
         <Discovery {...props}/>
       </Suspense>
