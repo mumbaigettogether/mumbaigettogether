@@ -3,6 +3,7 @@ import { currentAdmin } from "@/lib/admin";
 import { Users, UserDetails } from "../users";
 import { Events, EventDetails, EventEditor } from "../events";
 import { Bookings, BookingDetails } from "../bookings";
+import { Queries } from "../queries";
 import { Reports } from "../reports";
 import type { Query } from "../shared";
 
@@ -12,6 +13,7 @@ function view(parts: string[], query: Query) {
   if (parts.length === 1) {
     if (section === "events") return <Events query={query}/>;
     if (section === "bookings") return <Bookings query={query}/>;
+    if (section === "queries") return <Queries query={query}/>;
     if (section === "reports") return <Reports query={query}/>;
   }
   if (parts.length === 2) {

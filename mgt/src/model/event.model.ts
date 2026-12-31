@@ -70,7 +70,7 @@ eventSchema.pre("validate", function () {
     }
     // Public queries omit the meeting link. Do not require an unselected field on save.
     if (this.mode !== "offline" && !this.meetingUrl && (this.isSelected("meetingUrl") || this.isModified("mode"))) {
-        this.invalidate("meetingUrl", "Enter a meeting link for online and hybrid events.");
+        this.invalidate("meetingUrl", "Enter a meeting link for virtual and hybrid events.");
     }
 });
 

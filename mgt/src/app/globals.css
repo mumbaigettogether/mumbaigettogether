@@ -1,2 +1,5 @@
 @import "tailwindcss";
 @config "../../tailwind.config";
+
+html:has(dialog[open]) { overflow: hidden; }
+html:has(header.fixed) { scroll-padding-top: 80px; }

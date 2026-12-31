@@ -39,7 +39,7 @@ export async function Events({ query }: { query: Query }) {
       columns={["Event", "Starts · IST", "Created by", "Seats filled", "Price", "Status"]}
       rows={events.map(event => ({
         id: String(event._id), cells: [
-          <Link key="event" href={path + "/" + event._id}>{event.title}<span className="block text-xs font-normal text-foreground-muted">{event.category} · {event.mode}</span></Link>,
+          <Link key="event" href={path + "/" + event._id}>{event.title}<span className="block text-xs font-normal text-foreground-muted">{event.category} · {event.mode === "online" ? "virtual" : event.mode}</span></Link>,
           date(event.startsAt, true), name(admins.find(a => a._id.equals(event.createdBy))),
           (participants.find(p => event._id.equals(p._id))?.count ?? 0) + " / " + event.capacity,
           event.priceInPaise ? money(event.priceInPaise) : "Free", <Status key="status" value={event.status} />,
@@ -66,11 +66,11 @@ export async function EventEditor({ id }: { id?: string }) {
           <label>Start<input type="datetime-local" name="startsAt" required defaultValue={localInput(event?.startsAt)} /></label>
           <label>End<input type="datetime-local" name="endsAt" required defaultValue={localInput(event?.endsAt)} /></label>
           <label>Registration closes<input type="datetime-local" name="registrationClosesAt" defaultValue={localInput(event?.registrationClosesAt)} /></label>
-          <label>Mode<select name="mode" defaultValue={event?.mode}><option>offline</option><option>online</option><option>hybrid</option></select></label>
+          <label>Mode<select name="mode" defaultValue={event?.mode}><option>offline</option><option value="online">Virtual</option><option>hybrid</option></select></label>
           <label>Venue name<input name="venue" defaultValue={event?.venue?.name ?? ""} /></label>
           <label>Address · offline and hybrid<input name="address" defaultValue={event?.venue?.address ?? ""} /></label>
           <label>Map URL<input type="url" name="mapUrl" defaultValue={event?.venue?.mapUrl ?? ""} /></label>
-          <label>Meeting URL · online and hybrid<input type="url" name="meetingUrl" defaultValue={event?.meetingUrl ?? ""} /></label>
+          <label>Meeting URL · virtual and hybrid<input type="url" name="meetingUrl" defaultValue={event?.meetingUrl ?? ""} /></label>
           <label>Capacity<input type="number" min="1" step="1" name="capacity" required defaultValue={event?.capacity} /></label>
           <label>Price in ₹ · 0 for free<input type="number" min="0" step="0.01" name="price" required defaultValue={(event?.priceInPaise ?? 0)/100} /></label>
         </div>
@@ -90,7 +90,7 @@ export async function EventDetails({ id, query }: { id: string; query: Query }) 
   const byId = new Map(people.map(p => [String(p._id), p]));
   const start = (pageNum(query)-1)*limit;
   return <>
-    <Heading title={event.title} subtitle={event.category + " · " + event.mode}>
+    <Heading title={event.title} subtitle={event.category + " · " + (event.mode === "online" ? "virtual" : event.mode)}>
       <Link href={path + "/" + id + "/edit"} className="action primary"><Pencil size={15}/>Edit event</Link>
     </Heading>
     <div className="panel space-y-4 p-5">

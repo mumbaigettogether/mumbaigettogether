@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/auth";
 import Navbar from "@/components/ui/Navbar";
@@ -22,9 +22,11 @@ async function AccountLink() {
 
 export default function Header() {
   return (
-    <header className="flex w-full items-center justify-between py-4 sm:py-6">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-[72px] items-center justify-between border-b border-white/5 bg-background/90 px-4 backdrop-blur-xl sm:px-10 md:px-16 2xl:px-20">
       <Link href="/" aria-label="Mumbai Get Together home"><Logo /></Link>
-      <div className="hidden md:block"><Navbar /></div>
+      <div className="hidden md:block">
+        <Suspense fallback={<div className="h-10" />}><Navbar /></Suspense>
+      </div>
       <Suspense fallback={<span className="size-10 animate-pulse rounded-full bg-card" />}>
         <AccountLink />
       </Suspense>
