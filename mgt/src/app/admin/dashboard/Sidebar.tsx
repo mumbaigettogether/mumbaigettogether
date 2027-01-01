@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Mail, Megaphone, Inbox, UsersRound, CalendarDays, Ticket, ChartNoAxesCombined, LogOut, Plus, List, House, CircleUserRound, UserPlus } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import LiveUpdates from "./LiveUpdates";
 
 const base = "/admin/dashboard";
 const sections = [
@@ -74,7 +75,8 @@ export default function Sidebar({ name, email }: { name: string; email: string }
             {suffix === "/email" ? <Mail size={15}/> : suffix === "/new" ? <Plus size={16} /> : <List size={15} />}{label}
           </Link>
         ))}
-        <Link href={base + "/profile"} className="mt-auto hidden border-t border-border-subtle px-2 pt-5 hover:text-primary lg:block">
+        <div className="flex lg:mt-auto lg:block"><LiveUpdates/></div>
+        <Link href={base + "/profile"} className="hidden border-t border-border-subtle px-2 pt-5 hover:text-primary lg:block">
           <strong className="block truncate">{name}</strong><span title={email} className="block truncate text-xs text-foreground-muted">{email}</span>
         </Link>
       </div>
